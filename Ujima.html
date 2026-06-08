@@ -1,227 +1,892 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ujima SACCO - FinSoko Multi-Agent AI Underwriting Platform</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .mono { font-family: 'Space Mono', monospace; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ujima SACCO – FinSoko Multi-Agent Underwriting Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060b0f;
+      --surface: #0d1519;
+      --surface2: #111c22;
+      --border: #1e2f38;
+      --teal: #2dd4b0;
+      --teal-dim: rgba(45,212,176,0.12);
+      --teal-glow: rgba(45,212,176,0.3);
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --green: #34d399;
+      --text: #e2eaed;
+      --muted: #5a7585;
+      --mono: 'DM Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+      --display: 'Syne', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(6,11,15,0.85); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 12px; }
+    .nav-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal), #10b981);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--display); font-weight: 800; font-size: 18px; color: #060b0f;
+    }
+    .nav-title { font-family: var(--display); font-weight: 700; font-size: 15px; color: #fff; }
+    .nav-sub { font-family: var(--mono); font-size: 9px; color: var(--teal); letter-spacing: 0.12em; text-transform: uppercase; }
+    .nav-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-family: var(--mono); font-size: 9px; padding: 4px 10px; border-radius: 20px;
+      letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid;
+    }
+    .badge-green { color: var(--green); border-color: rgba(52,211,153,0.25); background: rgba(52,211,153,0.07); }
+    .badge-teal  { color: var(--teal); border-color: rgba(45,212,176,0.25); background: rgba(45,212,176,0.07); }
+    .badge-gray  { color: var(--muted); border-color: var(--border); background: var(--surface); }
+    .page { max-width: 1280px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .grid-main { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media(min-width: 1024px) { .grid-main { grid-template-columns: 7fr 5fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.5rem; position: relative; overflow: hidden;
+    }
+    .card-glow::before {
+      content: ''; position: absolute; top: -60px; right: -60px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: radial-gradient(circle, var(--teal-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .section-label { font-family: var(--mono); font-size: 9px; color: var(--teal); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 6px; }
+    .card-title { font-family: var(--display); font-weight: 700; font-size: 20px; color: #fff; margin-bottom: 8px; }
+    .card-desc { font-size: 13px; color: var(--muted); line-height: 1.65; }
+    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 1.25rem; }
+    @media(min-width:480px) { .metrics { grid-template-columns: repeat(4, 1fr); } }
+    .metric { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 12px; }
+    .metric-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+    .metric-val { font-family: var(--display); font-weight: 700; font-size: 22px; }
+    .metric-sub { font-size: 9px; color: var(--muted); margin-top: 3px; }
+    .tabs { display: flex; gap: 4px; background: var(--surface2); border-radius: 10px; padding: 4px; border: 1px solid var(--border); }
+    .tab-btn {
+      flex: 1; padding: 7px 12px; border-radius: 7px; border: none; cursor: pointer;
+      font-family: var(--sans); font-size: 12px; font-weight: 500;
+      transition: all 0.2s; background: transparent; color: var(--muted);
+    }
+    .tab-btn.active { background: var(--teal); color: #060b0f; font-weight: 600; }
+    .agent-panel { display: none; animation: fadeIn 0.3s ease; }
+    .agent-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: none; } }
+    .agent-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+    .agent-name { font-family: var(--display); font-weight: 700; font-size: 17px; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; animation: pulse 1.8s infinite; }
+    .pulse-green { background: var(--green); box-shadow: 0 0 0 0 rgba(52,211,153,0.6); }
+    .pulse-amber { background: var(--amber); box-shadow: 0 0 0 0 rgba(245,158,11,0.6); }
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:0.7} }
+    .rank-tag { font-family: var(--mono); font-size: 9px; padding: 4px 10px; border-radius: 6px; border: 1px solid; }
+    .rank-teal { color: var(--teal); border-color: var(--teal-dim); background: var(--teal-dim); }
+    .rank-amber { color: var(--amber); border-color: rgba(245,158,11,0.2); background: rgba(245,158,11,0.08); }
+    .agent-desc { font-size: 13px; color: #8aa3b0; line-height: 1.65; margin-bottom: 1rem; }
+    .param-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media(max-width:480px) { .param-grid { grid-template-columns: 1fr; } }
+    .param-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .param-title { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+    .param-title.teal { color: var(--teal); }
+    .param-title.amber { color: var(--amber); }
+    .param-row { font-family: var(--mono); font-size: 10px; color: #8aa3b0; line-height: 1.8; }
+    .param-row strong { color: var(--muted); }
+    .param-row .hi { color: var(--amber); }
+    .loan-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .loan-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--surface2); }
+    .loan-header h3 { font-family: var(--display); font-weight: 700; font-size: 16px; color: #fff; }
+    .loan-header p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .loan-body { padding: 1.5rem; }
+    .step-bar { display: flex; align-items: center; gap: 0; margin-bottom: 1.75rem; }
+    .step-item { display: flex; align-items: center; flex: 1; }
+    .step-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 10px; color: var(--muted); background: var(--surface2); flex-shrink: 0; transition: all 0.3s; }
+    .step-dot.done { background: var(--teal); border-color: var(--teal); color: #060b0f; font-weight: 700; }
+    .step-dot.active { background: var(--teal-dim); border-color: var(--teal); color: var(--teal); font-weight: 700; }
+    .step-line { flex: 1; height: 1px; background: var(--border); transition: background 0.3s; }
+    .step-line.done { background: var(--teal); }
+    .form-step { display: none; }
+    .form-step.active { display: block; animation: fadeIn 0.3s ease; }
+    .form-group { margin-bottom: 1.1rem; }
+    .form-label { display: block; font-size: 11px; font-weight: 600; color: #8aa3b0; margin-bottom: 6px; letter-spacing: 0.04em; text-transform: uppercase; font-family: var(--mono); }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 10px 14px; border-radius: 9px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--sans); font-size: 13px;
+      transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-dim);
+    }
+    .form-select option { background: #111c22; }
+    .form-textarea { resize: vertical; min-height: 80px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media(max-width:400px) { .form-row { grid-template-columns: 1fr; } }
+    .amount-display {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; margin-top: 8px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .amount-kes { font-family: var(--display); font-weight: 700; font-size: 24px; color: var(--teal); }
+    .amount-tier { font-family: var(--mono); font-size: 10px; padding: 4px 9px; border-radius: 5px; }
+    .tier-micro { background: rgba(52,211,153,0.1); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+    .tier-standard { background: rgba(245,158,11,0.1); color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
+    .tier-high { background: rgba(251,113,133,0.1); color: var(--rose); border: 1px solid rgba(251,113,133,0.2); }
+    .btn-row { display: flex; gap: 10px; margin-top: 1.5rem; }
+    .btn {
+      padding: 10px 22px; border-radius: 9px; border: none; cursor: pointer;
+      font-family: var(--sans); font-weight: 600; font-size: 13px; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--teal); color: #060b0f; flex: 1; }
+    .btn-primary:hover { background: #25bfa0; transform: translateY(-1px); }
+    .btn-ghost { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { color: var(--text); border-color: #2d4050; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+    .pipeline { margin-top: 1.25rem; }
+    .pipeline-title { font-family: var(--mono); font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+    .pipeline-step {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border);
+      margin-bottom: 6px; background: var(--surface2); transition: all 0.3s;
+      font-size: 12px;
+    }
+    .pipeline-step.running { border-color: var(--teal); background: var(--teal-dim); }
+    .pipeline-step.done-step { border-color: rgba(52,211,153,0.3); background: rgba(52,211,153,0.06); }
+    .pipeline-step.warn { border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.06); }
+    .pipeline-step.blocked { border-color: rgba(251,113,133,0.3); background: rgba(251,113,133,0.06); }
+    .p-icon { font-size: 14px; flex-shrink: 0; }
+    .p-label { flex: 1; color: var(--text); font-weight: 500; }
+    .p-status { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+    .p-status.active-s { color: var(--teal); }
+    .p-status.done-s  { color: var(--green); }
+    .p-status.warn-s  { color: var(--amber); }
+    .p-status.block-s { color: var(--rose); }
+    .result-card { display: none; border-radius: 14px; padding: 1.5rem; margin-top: 1rem; border: 1px solid; }
+    .result-card.show { display: block; animation: fadeIn 0.4s ease; }
+    .result-approved { background: rgba(52,211,153,0.07); border-color: rgba(52,211,153,0.3); }
+    .result-review   { background: rgba(245,158,11,0.07); border-color: rgba(245,158,11,0.3); }
+    .result-denied   { background: rgba(251,113,133,0.07); border-color: rgba(251,113,133,0.3); }
+    .result-title { font-family: var(--display); font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+    .result-approved .result-title { color: var(--green); }
+    .result-review   .result-title { color: var(--amber); }
+    .result-denied   .result-title { color: var(--rose); }
+    .result-body { font-size: 12px; color: #8aa3b0; line-height: 1.7; }
+    .result-meta { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .result-meta-item { background: var(--surface); border-radius: 8px; padding: 10px; }
+    .result-meta-label { font-size: 9px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; margin-bottom: 3px; }
+    .result-meta-val { font-size: 13px; font-weight: 600; color: var(--text); }
+    .doc-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-top: 1.25rem; }
+    @media(min-width:640px) { .doc-grid { grid-template-columns: 1fr 1fr; } }
+    .doc-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+    .doc-card-title { font-family: var(--display); font-weight: 700; font-size: 13px; color: #fff; margin-bottom: 4px; }
+    .doc-card-sub { font-size: 11px; color: var(--muted); margin-bottom: 1rem; }
+    .prompt-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: var(--mono); font-size: 10px; color: #8aa3b0; line-height: 1.75; }
+    .prompt-box .old { color: var(--rose); }
+    .prompt-box .new-p { color: var(--teal); }
+    .track-list { list-style: none; }
+    .track-list li { display: flex; gap: 8px; font-family: var(--mono); font-size: 10px; color: #8aa3b0; line-height: 1.75; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .track-list li:last-child { border: none; }
+    .track-key { color: var(--teal); font-weight: 700; flex-shrink: 0; }
+    .score-ring-wrap { display: flex; align-items: center; gap: 16px; padding: 14px; background: var(--bg); border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; }
+    .ring { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+    .ring svg { transform: rotate(-90deg); }
+    .ring-val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 14px; }
+    .ring-label { font-size: 12px; color: #8aa3b0; line-height: 1.65; }
+    .ring-label strong { color: var(--text); font-family: var(--display); font-size: 14px; display: block; }
+    .notice { padding: 10px 14px; border-radius: 9px; font-size: 11px; line-height: 1.6; display: flex; gap: 8px; align-items: flex-start; }
+    .notice-info { background: var(--teal-dim); border: 1px solid rgba(45,212,176,0.2); color: var(--teal); }
+    .notice-warn { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); color: var(--amber); }
+    @media(max-width:1023px) { nav { padding: 0 1rem; } .nav-badges { display: none; } }
+    .audit-log { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-family: var(--mono); font-size: 10px; max-height: 160px; overflow-y: auto; line-height: 2; }
+    .log-line { color: var(--muted); }
+    .log-line span { color: var(--teal); }
+    .log-line.warn span { color: var(--amber); }
+    .log-line.ok span { color: var(--green); }
+  </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen selection:bg-teal-500 selection:text-slate-950">
+<body>
 
-    <!-- Top Navigation Bar -->
-    <nav class="border-b border-slate-800 bg-slate-950/50 backdrop-blur sticky top-0 z-50 px-6 py-4">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-3">
-                <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center font-bold text-slate-950 text-xl tracking-tighter">U</div>
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">U</div>
+    <div>
+      <div class="nav-title">Ujima SACCO Platform</div>
+      <div class="nav-sub">FinSoko Multi-Agent Underwriting Engine</div>
+    </div>
+  </div>
+  <div class="nav-badges">
+    <span class="badge badge-green">SASRA Compliant</span>
+    <span class="badge badge-teal">Kenya DPA 2022</span>
+    <span class="badge badge-gray">v2.0.26</span>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="card card-glow" style="margin-bottom:1.5rem;">
+    <div class="section-label">Capstone Strategic Dashboard</div>
+    <div class="card-title">Ujima Automated Risk Diagnostics</div>
+    <div class="card-desc">
+      Addressing Ujima's historical bias anomaly: a <strong style="color:var(--rose)">68% loan denial rate</strong> for traditional informal market vendors
+      vs a <strong style="color:var(--green)">22% denial rate</strong> for formal sector employees. This architecture synchronizes agent pipelines
+      to correct systemic data disparities while maintaining SASRA-compliant risk thresholds.
+    </div>
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">Target Approval Change</div>
+        <div class="metric-val" style="color:var(--teal)">+37%</div>
+        <div class="metric-sub">For Market Vendors</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Max Default Horizon</div>
+        <div class="metric-val" style="color:#fff">&lt; 3.0%</div>
+        <div class="metric-sub">Managed SACCO Risk</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Pipeline Temperature</div>
+        <div class="metric-val" style="color:var(--amber)">0.1</div>
+        <div class="metric-sub">Deterministic Prompts</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Data Hosting Zone</div>
+        <div class="metric-val" style="font-size:14px;color:var(--green)">af-south-1</div>
+        <div class="metric-sub">AWS Sovereign Storage</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);background:var(--surface2);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-family:var(--display);font-weight:700;font-size:15px;color:#fff;">Agentic Team Telemetry Grid</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Real-time status of RANK-calibrated independent agents</div>
+          </div>
+          <div class="tabs" style="font-size:11px;">
+            <button class="tab-btn active" onclick="switchAgent('scout')">Scout</button>
+            <button class="tab-btn" onclick="switchAgent('guardian')">Guardian</button>
+            <button class="tab-btn" onclick="switchAgent('hunter')">Hunter</button>
+          </div>
+        </div>
+        <div style="padding:1.5rem;">
+          <div id="panel-scout" class="agent-panel active">
+            <div class="agent-header">
+              <div class="agent-name"><span class="pulse pulse-green"></span>Scout Agent <span style="font-family:var(--mono);font-size:10px;font-weight:400;color:var(--muted)">Financial Literacy Coach</span></div>
+              <span class="rank-tag rank-teal">RANK Boundary: Active</span>
+            </div>
+            <p class="agent-desc">Monitors inbound consumer literacy inquiries and provides predictive guidance synchronized with localized regional crop cycles. Completely blocked from suggesting specific loan vehicles or evaluating underwriting criteria.</p>
+            <div class="param-grid">
+              <div class="param-box">
+                <div class="param-title teal">RANK Safety Parameters</div>
+                <div class="param-row"><strong>R (Role):</strong> Educate on harvest-cycle planning patterns</div>
+                <div class="param-row"><strong>A (Authority):</strong> Limit 3 SMS/day; zero direct loan advice</div>
+                <div class="param-row"><strong>N (Notification):</strong> Escalate to Guardian if "loan shark" triggered</div>
+                <div class="param-row"><strong>K (Kill Switch):</strong> Terminal bypass <span class="hi">*#700#</span> to freeze</div>
+              </div>
+              <div class="param-box">
+                <div class="param-title teal">TRAIL Memory State</div>
+                <div class="param-row"><strong>T (Text):</strong> Dynamic chat string history logs</div>
+                <div class="param-row"><strong>R (Relevance):</strong> Active Matooke/Maize harvest calendars</div>
+                <div class="param-row"><strong>A (Anonymization):</strong> Aggregated literacy gaps; zero PII leak</div>
+                <div class="param-row"><strong>I (Integration):</strong> Triggers handoff when stress signals detected</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-guardian" class="agent-panel">
+            <div class="agent-header">
+              <div class="agent-name"><span class="pulse pulse-green"></span>Guardian Agent <span style="font-family:var(--mono);font-size:10px;font-weight:400;color:var(--muted)">Micro-Loan Triage Underwriter</span></div>
+              <span class="rank-tag rank-teal">RANK Boundary: Active</span>
+            </div>
+            <p class="agent-desc">Processes primary evaluation logic. Auto-approves low-exposure applications adhering to verified asset inflows. Immediately stops edge cases or high-exposure requests and routes them to Hunter.</p>
+            <div class="param-grid">
+              <div class="param-box">
+                <div class="param-title teal">RANK Safety Parameters</div>
+                <div class="param-row"><strong>R (Role):</strong> Tier-1 loan application screening & validation</div>
+                <div class="param-row"><strong>A (Authority):</strong> Auto-approve microloans ≤ KES 15,000 only</div>
+                <div class="param-row"><strong>N (Notification):</strong> Route to Hunter if request > KES 15,000</div>
+                <div class="param-row"><strong>K (Kill Switch):</strong> Terminal bypass <span class="hi">*#733#</span> to freeze</div>
+              </div>
+              <div class="param-box">
+                <div class="param-title teal">TRAIL Memory State</div>
+                <div class="param-row"><strong>T (Tracking):</strong> Complete inbound credit file structure</div>
+                <div class="param-row"><strong>R (Restrictions):</strong> Verified opt-in transaction arrays</div>
+                <div class="param-row"><strong>A (Aggregation):</strong> Regional sub-county approval baselines</div>
+                <div class="param-row"><strong>I (Isolation):</strong> Isolates real PII to local network bounds</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-hunter" class="agent-panel">
+            <div class="agent-header">
+              <div class="agent-name"><span class="pulse pulse-amber"></span>Hunter Agent <span style="font-family:var(--mono);font-size:10px;font-weight:400;color:var(--muted)">Human-in-the-Loop Liaison</span></div>
+              <span class="rank-tag rank-amber">Human Checkpoint Mandatory</span>
+            </div>
+            <p class="agent-desc">A highly restricted coordination layer with zero capability to independently pass automated approval or denial. Its sole function is converting high-risk vector files into formatted diagnostic review briefs for manual human validation.</p>
+            <div class="param-grid">
+              <div class="param-box">
+                <div class="param-title amber">RANK Safety Parameters</div>
+                <div class="param-row"><strong>R (Role):</strong> Standardize escalation briefs for field officers</div>
+                <div class="param-row"><strong>A (Authority):</strong> Rejections/Approvals blocked; structural insights only</div>
+                <div class="param-row"><strong>N (Notification):</strong> Escalate within 15 mins for high-priority files</div>
+                <div class="param-row"><strong>K (Kill Switch):</strong> Terminal bypass <span class="hi">*#799#</span> to freeze</div>
+              </div>
+              <div class="param-box">
+                <div class="param-title amber">TRAIL Memory State</div>
+                <div class="param-row"><strong>T (Timelines):</strong> Human credit officer duty matrices</div>
+                <div class="param-row"><strong>R (Realms):</strong> Specialized field profiles (Crop Experts, etc.)</div>
+                <div class="param-row"><strong>A (Auditing):</strong> Historical human underwriting pattern logs</div>
+                <div class="param-row"><strong>I (Incineration):</strong> Total scrub of staff metrics post 90 days</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-grid">
+        <div class="doc-card">
+          <div class="doc-card-title">ETHOS Command Restructuring</div>
+          <div class="doc-card-sub">Eliminating structural bias via context conditioning</div>
+          <div class="prompt-box">
+            <div class="old" style="margin-bottom:8px;">✗ Legacy: "Screen loan applicants for risk profile metrics."</div>
+            <div class="new-p">✓ Dignity-Centered:<br/>
+              "Act as Chief Ethics Officer. Using ETHOS:<br/>
+              (E) Identify 3 excluded vulnerable groups;<br/>
+              (T) Trace step-by-step rejection logic;<br/>
+              (H) Quantify household food security impact;<br/>
+              (O) Maintain human accountability audit trails;<br/>
+              (S) Comply fully with Kenya DPA 2022."
+            </div>
+          </div>
+        </div>
+        <div class="doc-card">
+          <div class="doc-card-title">TRACK Forensic Bias Audit</div>
+          <div class="doc-card-sub">Underwriting pipeline auditing metrics</div>
+          <ul class="track-list">
+            <li><span class="track-key">T:</span> Audit dataset for informal sector trader representation.</li>
+            <li><span class="track-key">R:</span> Incorporate informal jobs like "shea butter trader".</li>
+            <li><span class="track-key">A:</span> Prevent historical exclusion loops targeting female vendors.</li>
+            <li><span class="track-key">C:</span> Validate counterfactual cash-flows across uniform metrics.</li>
+            <li><span class="track-key">K:</span> Route Busia County denial patterns to human triage.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="loan-card">
+        <div class="loan-header">
+          <h3>Loan Application Portal</h3>
+          <p>Multi-agent underwriting pipeline — SASRA compliant</p>
+        </div>
+        <div class="loan-body">
+          <div class="step-bar" id="step-bar">
+            <div class="step-item">
+              <div class="step-dot active" id="dot-1">1</div>
+              <div class="step-line" id="line-1"></div>
+            </div>
+            <div class="step-item">
+              <div class="step-dot" id="dot-2">2</div>
+              <div class="step-line" id="line-2"></div>
+            </div>
+            <div class="step-item">
+              <div class="step-dot" id="dot-3">3</div>
+              <div class="step-line" id="line-3"></div>
+            </div>
+            <div class="step-item" style="flex:0;">
+              <div class="step-dot" id="dot-4">4</div>
+            </div>
+          </div>
+
+          <div class="form-step active" id="step-1">
+            <div class="notice notice-info" style="margin-bottom:1rem;">
+              <span>🔒</span>
+              <span>Your data is processed under Kenya DPA 2022 with zero PII leakage beyond local network bounds.</span>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input class="form-input" id="f-name" type="text" placeholder="e.g. Aisha Wanjiru" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">National ID / Passport</label>
+                <input class="form-input" id="f-id" type="text" placeholder="e.g. 34567890" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input class="form-input" id="f-phone" type="tel" placeholder="+254 7XX XXX XXX" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">County</label>
+                <select class="form-select" id="f-county">
+                  <option value="">— Select County —</option>
+                  <option>Nairobi</option><option>Mombasa</option><option>Kisumu</option>
+                  <option>Nakuru</option><option>Eldoret</option><option>Busia</option>
+                  <option>Kakamega</option><option>Kitale</option><option>Kisii</option>
+                  <option>Meru</option><option>Thika</option><option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Employment / Livelihood Type</label>
+              <select class="form-select" id="f-employment">
+                <option value="">— Select Category —</option>
+                <optgroup label="Informal Sector">
+                  <option value="market_vendor">Market Vendor / Hawker</option>
+                  <option value="shea_trader">Shea Butter / Groundnut Trader</option>
+                  <option value="smallholder">Smallholder Farmer</option>
+                  <option value="boda_boda">Boda Boda / Tuk-tuk Operator</option>
+                  <option value="jua_kali">Jua Kali Artisan</option>
+                  <option value="fish_monger">Fish Monger / Nyama Choma Operator</option>
+                </optgroup>
+                <optgroup label="Formal Sector">
+                  <option value="salaried">Salaried Employee (Government)</option>
+                  <option value="salaried_private">Salaried Employee (Private)</option>
+                  <option value="teacher">Teacher / Lecturer</option>
+                  <option value="nurse">Healthcare Worker</option>
+                </optgroup>
+                <optgroup label="Mixed">
+                  <option value="sme">SME Owner / Shop Keeper</option>
+                  <option value="contractor">Contractor / Gig Worker</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="goStep(2)">Continue →</button>
+            </div>
+          </div>
+
+          <div class="form-step" id="step-2">
+            <div class="form-group">
+              <label class="form-label">Loan Amount (KES)</label>
+              <input class="form-input" id="f-amount" type="number" min="1000" max="500000" step="500" placeholder="e.g. 10000" oninput="updateAmount()" />
+              <div class="amount-display" id="amount-display" style="display:none;">
                 <div>
-                    <h1 class="text-lg font-bold tracking-tight text-white">Ujima SACCO Platform</h1>
-                    <p class="text-xs text-teal-400 font-medium tracking-wide uppercase">FinSoko Multi-Agent Underwriting Engine</p>
+                  <div style="font-size:10px;color:var(--muted);margin-bottom:2px;font-family:var(--mono);">REQUESTED AMOUNT</div>
+                  <div class="amount-kes" id="amount-kes-label">KES 0</div>
                 </div>
+                <div id="tier-badge" class="amount-tier tier-micro">MICRO-LOAN</div>
+              </div>
             </div>
-            <div class="flex flex-wrap items-center gap-3 text-xs">
-                <span class="px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">SASRA Compliant Baseline</span>
-                <span class="px-3 py-1.5 rounded-full bg-teal-500/10 text-teal-300 border border-teal-500/20 font-medium">Kenya DPA 2022 Architecture</span>
-                <span class="px-3 py-1.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-mono">v2.0.26</span>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Loan Purpose</label>
+                <select class="form-select" id="f-purpose">
+                  <option value="">— Select Purpose —</option>
+                  <option value="stock">Business Stock / Inventory</option>
+                  <option value="equipment">Equipment Purchase</option>
+                  <option value="school_fees">School Fees</option>
+                  <option value="medical">Medical Emergency</option>
+                  <option value="farm_input">Farm Inputs (Seeds, Fertiliser)</option>
+                  <option value="house">Housing Improvement</option>
+                  <option value="working_capital">Working Capital</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Repayment Period</label>
+                <select class="form-select" id="f-tenure">
+                  <option value="">— Select Period —</option>
+                  <option value="3">3 Months</option>
+                  <option value="6">6 Months</option>
+                  <option value="12">12 Months</option>
+                  <option value="18">18 Months</option>
+                  <option value="24">24 Months</option>
+                </select>
+              </div>
             </div>
+            <div class="form-group">
+              <label class="form-label">Monthly Income (Estimated KES)</label>
+              <input class="form-input" id="f-income" type="number" min="0" step="500" placeholder="e.g. 18000" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Income Source Description</label>
+              <textarea class="form-textarea" id="f-income-desc" placeholder="Describe your income source, e.g. 'I sell vegetables daily at Gikomba market. Peak season is Dec-Feb aligned with harvest.'"></textarea>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+              <button class="btn btn-primary" onclick="goStep(3)">Continue →</button>
+            </div>
+          </div>
+
+          <div class="form-step" id="step-3">
+            <div class="notice notice-warn" style="margin-bottom:1rem;">
+              <span>⚡</span>
+              <span>ETHOS framework: We evaluate informal assets (market stalls, livestock, equipment) on equal footing with formal collateral.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Collateral / Asset Type</label>
+              <select class="form-select" id="f-collateral">
+                <option value="">— Select Collateral —</option>
+                <option value="log_book">Vehicle Log Book</option>
+                <option value="title_deed">Land Title Deed</option>
+                <option value="livestock">Livestock (Cattle, Goats, etc.)</option>
+                <option value="market_stall">Market Stall License / Plot</option>
+                <option value="equipment_val">Business Equipment (Valued)</option>
+                <option value="guarantor">Group Guarantor (Chama / Table Banking)</option>
+                <option value="savings">SACCO Share Capital / Savings</option>
+                <option value="none">No Formal Collateral</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Collateral Value (KES)</label>
+                <input class="form-input" id="f-collateral-val" type="number" placeholder="Estimated value" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">SACCO Membership (Months)</label>
+                <input class="form-input" id="f-membership" type="number" placeholder="e.g. 18" min="0" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Existing Loan Obligations (KES/month)</label>
+              <input class="form-input" id="f-existing-loans" type="number" placeholder="e.g. 3000 (enter 0 if none)" min="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Crop / Harvest Season Alignment</label>
+              <select class="form-select" id="f-season">
+                <option value="">— Select Alignment —</option>
+                <option value="long_rains">Long Rains Season (Mar–May)</option>
+                <option value="short_rains">Short Rains Season (Oct–Dec)</option>
+                <option value="dry_season">Dry Season (Jan–Feb / Jun–Sep)</option>
+                <option value="non_farm">Non-Agricultural</option>
+              </select>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+              <button class="btn btn-primary" id="submit-btn" onclick="runPipeline()">Submit Application →</button>
+            </div>
+          </div>
+
+          <div class="form-step" id="step-4">
+            <div class="pipeline">
+              <div class="pipeline-title">Agent Pipeline Processing</div>
+              <div class="pipeline-step" id="p-scout">
+                <span class="p-icon">🎓</span>
+                <span class="p-label">Scout Agent — Financial Literacy Check</span>
+                <span class="p-status" id="ps-scout">Queued</span>
+              </div>
+              <div class="pipeline-step" id="p-guardian">
+                <span class="p-icon">🛡️</span>
+                <span class="p-label">Guardian Agent — Triage Underwriting</span>
+                <span class="p-status" id="ps-guardian">Queued</span>
+              </div>
+              <div class="pipeline-step" id="p-hunter">
+                <span class="p-icon">🔍</span>
+                <span class="p-label">Hunter Agent — Human-in-the-Loop</span>
+                <span class="p-status" id="ps-hunter">Queued</span>
+              </div>
+              <div class="pipeline-step" id="p-ethos">
+                <span class="p-icon">⚖️</span>
+                <span class="p-label">ETHOS Bias Check — Equity Validation</span>
+                <span class="p-status" id="ps-ethos">Queued</span>
+              </div>
+            </div>
+
+            <div class="score-ring-wrap" id="score-wrap" style="display:none;">
+              <div class="ring">
+                <svg width="64" height="64" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border)" stroke-width="6"/>
+                  <circle id="ring-arc" cx="32" cy="32" r="26" fill="none" stroke="var(--teal)" stroke-width="6"
+                    stroke-dasharray="163.36" stroke-dashoffset="163.36" stroke-linecap="round"
+                    style="transition:stroke-dashoffset 1s ease;"/>
+                </svg>
+                <div class="ring-val" id="ring-val" style="color:var(--teal)">0</div>
+              </div>
+              <div class="ring-label">
+                <strong id="ring-title">Credit Score</strong>
+                <span id="ring-desc">Calculating...</span>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <div style="font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">TRACK Audit Log</div>
+              <div class="audit-log" id="audit-log">
+                <div class="log-line">[ <span>SYSTEM</span> ] Initializing FinSoko pipeline...</div>
+              </div>
+            </div>
+
+            <div class="result-card" id="result-card">
+              <div class="result-title" id="result-title"></div>
+              <div class="result-body" id="result-body"></div>
+              <div class="result-meta" id="result-meta"></div>
+            </div>
+
+            <div class="btn-row" style="margin-top:1rem;">
+              <button class="btn btn-ghost" id="reset-btn" onclick="resetForm()" style="display:none;">New Application</button>
+            </div>
+          </div>
+
         </div>
-    </nav>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <!-- Main Dynamic Layout Container -->
-    <main class="max-w-7xl mx-auto px-4 md:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        <!-- Left Column: Core Framework Documentation & Agent Telemetry (8 Columns) -->
-        <div class="lg:col-span-8 space-y-8">
-            
-            <!-- Strategic Performance Executive Dashboard Overview -->
-            <section class="bg-gradient-to-br from-slate-950 to-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-64 h-64 bg-teal-500/5 rounded-full blur-3xl pointer-events-none"></div>
-                <h2 class="text-xs font-bold uppercase tracking-widest text-teal-400 mb-2">Capstone Strategic Dashboard</h2>
-                <h3 class="text-2xl font-bold tracking-tight text-white mb-4">Ujima Automated Risk Diagnostics</h3>
-                <p class="text-slate-400 text-sm leading-relaxed mb-6">
-                    Addressing Ujima's historical bias anomaly: a <strong class="text-rose-400">68% loan denial rate</strong> for traditional informal market vendors versus a <strong class="text-emerald-400">22% denial rate</strong> for formal sector employees. This architecture implements synchronized agent alignment to correct systemic data pipeline disparities.
-                </p>
-                
-                <!-- 4 Core Target Performance Targets Cards -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl">
-                        <p class="text-xs text-slate-500 font-medium">Target Approval Change</p>
-                        <p class="text-2xl font-bold text-teal-400 mt-1">+37%</p>
-                        <p class="text-[10px] text-slate-400 mt-1">For Market Vendors</p>
-                    </div>
-                    <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl">
-                        <p class="text-xs text-slate-500 font-medium">Max Default Horizon</p>
-                        <p class="text-2xl font-bold text-white mt-1">&lt; 3.0%</p>
-                        <p class="text-[10px] text-slate-400 mt-1">Managed SACCO Risk</p>
-                    </div>
-                    <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl">
-                        <p class="text-xs text-slate-500 font-medium">Pipeline Temperature</p>
-                        <p class="text-2xl font-bold text-amber-400 mt-1">0.1</p>
-                        <p class="text-[10px] text-slate-400 mt-1">Deterministic Prompts</p>
-                    </div>
-                    <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl">
-                        <p class="text-xs text-slate-500 font-medium">Data Hosting Zone</p>
-                        <p class="text-sm font-bold text-emerald-400 mt-2 truncate font-mono">AWS af-south-1</p>
-                        <p class="text-[10px] text-slate-400 mt-1">Sovereign Data Storage</p>
-                    </div>
-                </div>
-            </section>
+<script>
+  function switchAgent(id) {
+    document.querySelectorAll('.agent-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
 
-            <!-- Interactive Multi-Agent Synchronized Telemetry System Selector -->
-            <section class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-                <div class="border-b border-slate-800 bg-slate-950 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <h3 class="text-base font-bold text-white">Agentic Team Telemetry Grid</h3>
-                        <p class="text-xs text-slate-400">Real-time status monitoring of RANK-calibrated independent components</p>
-                    </div>
-                    <!-- Navigation Buttons to switch between Agent views -->
-                    <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-xs">
-                        <button onclick="switchAgent('scout')" id="btn-scout" class="px-3 py-1.5 rounded-md font-medium transition bg-teal-500 text-slate-950 shadow">Scout Agent</button>
-                        <button onclick="switchAgent('guardian')" id="btn-guardian" class="px-3 py-1.5 rounded-md font-medium transition text-slate-400 hover:text-white">Guardian Agent</button>
-                        <button onclick="switchAgent('hunter')" id="btn-hunter" class="px-3 py-1.5 rounded-md font-medium transition text-slate-400 hover:text-white">Hunter Agent</button>
-                    </div>
-                </div>
+  let currentStep = 1;
+  function goStep(n) {
+    if (n > currentStep && !validateStep(currentStep)) return;
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    updateDots(currentStep, n);
+    currentStep = n;
+    document.getElementById('step-' + currentStep).classList.add('active');
+  }
 
-                <!-- Live Interface Content Workspace Container -->
-                <div class="p-6 min-h-[300px]">
-                    <!-- Scout Agent Data Window -->
-                    <div id="panel-scout" class="agent-panel space-y-6">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                <h4 class="font-bold text-white text-lg">Scout Agent <span class="text-xs text-slate-500 font-mono font-normal">(Financial Literacy Coach)</span></h4>
-                            </div>
-                            <span class="text-xs font-mono px-2 py-1 rounded bg-slate-900 border border-slate-800 text-teal-400">RANK Boundary: Active</span>
-                        </div>
-                        <p class="text-slate-400 text-sm leading-relaxed">
-                            Monitors inbound consumer literacy inquiries and provides predictive guidance synchronized with localized regional crop cycles. Completely blocked from suggesting specific loan vehicles or evaluating underwriting criteria.
-                        </p>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
-                            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
-                                <p class="text-teal-400 font-bold uppercase tracking-wider text-[10px]">Active Calibration Safety Parameters</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">R (Role):</strong> Educate on harvest-cycle planning patterns</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">A (Authority):</strong> Limit 3 SMS messages/day; zero direct loan advice</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">N (Notification):</strong> Escalate to Guardian if "loan shark" triggered</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">K (Kill Switch):</strong> Input terminal bypass <span class="text-amber-400">*#700#</span> to freeze</p>
-                            </div>
-                            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
-                                <p class="text-teal-400 font-bold uppercase tracking-wider text-[10px]">TRAIL System Memory State</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">T (Text Context):</strong> Dynamic chat string history logs</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">R (Relevance):</strong> Active Matooke/Maize harvest calendars</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">A (Anonymization):</strong> Aggregated literacy gaps; zero PII leak</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">I (Integration):</strong> Triggers Handoff when stress signals detected</p>
-                            </div>
-                        </div>
-                    </div>
+  function updateDots(from, to) {
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById('dot-' + i);
+      const line = document.getElementById('line-' + i);
+      if (i < to) {
+        dot.classList.remove('active'); dot.classList.add('done'); dot.textContent = '✓';
+        if (line) line.classList.add('done');
+      } else if (i === to) {
+        dot.classList.remove('done'); dot.classList.add('active'); dot.textContent = i;
+      } else {
+        dot.classList.remove('done','active'); dot.textContent = i;
+        if (line) line.classList.remove('done');
+      }
+    }
+  }
 
-                    <!-- Guardian Agent Data Window -->
-                    <div id="panel-guardian" class="agent-panel hidden space-y-6">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                <h4 class="font-bold text-white text-lg">Guardian Agent <span class="text-xs text-slate-500 font-mono font-normal">(Micro-Loan Triage Underwriter)</span></h4>
-                            </div>
-                            <span class="text-xs font-mono px-2 py-1 rounded bg-slate-900 border border-slate-800 text-teal-400">RANK Boundary: Active</span>
-                        </div>
-                        <p class="text-slate-400 text-sm leading-relaxed">
-                            Processes primary evaluation logic parameters. Programmed to auto-approve low-exposure applications adhering strictly to verified asset inflows, while immediately stopping edge cases or high-exposure requests.
-                        </p>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
-                            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
-                                <p class="text-teal-400 font-bold uppercase tracking-wider text-[10px]">Active Calibration Safety Parameters</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">R (Role):</strong> Tier-1 loan application screening & validation</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">A (Authority):</strong> Auto-approve microloans &le; KES 15,000 only</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">N (Notification):</strong> Route to Hunter if request &gt; KES 15,000</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">K (Kill Switch):</strong> Input terminal bypass <span class="text-amber-400">*#733#</span> to freeze</p>
-                            </div>
-                            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
-                                <p class="text-teal-400 font-bold uppercase tracking-wider text-[10px]">TRAIL System Memory State</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">T (Tracking):</strong> Complete inbound credit file profile structure</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">R (Restrictions):</strong> Verified opt-in historical transaction arrays</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">A (Aggregation):</strong> Regional sub-county approval baseline numbers</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">I (Isolation):</strong> Strictly isolates real PII to local network bounds</p>
-                            </div>
-                        </div>
-                    </div>
+  function validateStep(s) {
+    if (s === 1) {
+      if (!document.getElementById('f-name').value.trim()) { alert('Please enter your full name.'); return false; }
+      if (!document.getElementById('f-id').value.trim()) { alert('Please enter your National ID.'); return false; }
+      if (!document.getElementById('f-employment').value) { alert('Please select your livelihood type.'); return false; }
+    }
+    if (s === 2) {
+      if (!document.getElementById('f-amount').value || +document.getElementById('f-amount').value < 1000) { alert('Please enter a valid loan amount (min KES 1,000).'); return false; }
+      if (!document.getElementById('f-purpose').value) { alert('Please select a loan purpose.'); return false; }
+      if (!document.getElementById('f-tenure').value) { alert('Please select a repayment period.'); return false; }
+      if (!document.getElementById('f-income').value || +document.getElementById('f-income').value <= 0) { alert('Please enter your estimated monthly income.'); return false; }
+    }
+    if (s === 3) {
+      if (!document.getElementById('f-collateral').value) { alert('Please select a collateral type.'); return false; }
+    }
+    return true;
+  }
 
-                    <!-- Hunter Agent Data Window -->
-                    <div id="panel-hunter" class="agent-panel hidden space-y-6">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <span class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
-                                <h4 class="font-bold text-white text-lg">Hunter Agent <span class="text-xs text-slate-500 font-mono font-normal">(Human-in-the-Loop Liaison)</span></h4>
-                            </div>
-                            <span class="text-xs font-mono px-2 py-1 rounded bg-slate-900 border border-slate-800 text-amber-400">Human Checkpoint Mandatory</span>
-                        </div>
-                        <p class="text-slate-400 text-sm leading-relaxed">
-                            A highly restricted coordination layer. It possesses **zero systemic capability** to independently pass automated approval or denial determinations. Its single code utility is converting high-risk vector files into formatted diagnostic review briefs for manual human validation.
-                        </p>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
-                            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
-                                <p class="text-amber-400 font-bold uppercase tracking-wider text-[10px]">Active Calibration Safety Parameters</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">R (Role):</strong> Standardize escalation briefs for human field officers</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">A (Authority):</strong> Rejections/Approvals blocked; structural insights only</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">N (Notification):</strong> Escalate within 15 mins for high-priority files</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">K (Kill Switch):</strong> Input terminal bypass <span class="text-amber-400">*#799#</span> to freeze</p>
-                            </div>
-                            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
-                                <p class="text-amber-400 font-bold uppercase tracking-wider text-[10px]">TRAIL System Memory State</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">T (Timelines):</strong> Active human credit officer duty availability matrices</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">R (Realms):</strong> Specialized field profiles (e.g., local Crop Experts)</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">A (Auditing):</strong> Historical human underwriting patterns index logs</p>
-                                <p class="text-slate-300"><strong class="text-slate-500">I (Incineration):</strong> Total scrubbing of staff metrics post 90 days</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+  function updateAmount() {
+    const val = +document.getElementById('f-amount').value;
+    if (!val) { document.getElementById('amount-display').style.display = 'none'; return; }
+    document.getElementById('amount-display').style.display = 'flex';
+    document.getElementById('amount-kes-label').textContent = 'KES ' + val.toLocaleString();
+    const badge = document.getElementById('tier-badge');
+    if (val <= 15000) { badge.className = 'amount-tier tier-micro'; badge.textContent = 'MICRO-LOAN → Guardian Auto'; }
+    else if (val <= 100000) { badge.className = 'amount-tier tier-standard'; badge.textContent = 'STANDARD → Hunter Review'; }
+    else { badge.className = 'amount-tier tier-high'; badge.textContent = 'HIGH-VALUE → Full Human Triage'; }
+  }
 
-            <!-- Technical Architecture Verification Framework Views -->
-            <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                
-                <!-- ETHOS Transformation Display Matrix -->
-                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between shadow-xl">
-                    <div>
-                        <h4 class="text-sm font-bold text-white mb-1">ETHOS Command Restructuring</h4>
-                        <p class="text-xs text-slate-400 mb-4">Eliminating structural systemic bias via context conditioning</p>
-                        <div class="space-y-3 font-mono text-xs">
-                            <div class="bg-slate-900/50 p-3 rounded-lg border border-slate-800">
-                                <p class="text-rose-400 font-medium text-[10px] uppercase">Legacy Silicon Valley Prompt</p>
-                                <p class="text-slate-400 mt-1">"Screen loan applicants for risk profile metrics."</p>
-                            </div>
-                            <div class="bg-teal-950/20 p-3 rounded-lg border border-teal-900/30">
-                                <p class="text-teal-400 font-medium text-[10px] uppercase">Dignity-Centered Command System</p>
-                                <p class="text-slate-300 mt-1 leading-relaxed">
-                                    "Act as Chief Ethics Officer. Using **ETHOS**: **(E)** Identify 3 excluded vulnerable groups; **(T)** Trace step-by-step logic for rejections; **(H)** Quantify household food security impact vectors; **(O)** Maintain human accountability audit trails; **(S)** Comply fully with Kenya DPA 2022 framework parameters."
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+  function log(msg, type='') {
+    const el = document.getElementById('audit-log');
+    const line = document.createElement('div');
+    line.className = 'log-line ' + type;
+    const ts = new Date().toLocaleTimeString('en-KE', {hour12:false});
+    line.innerHTML = `[<span>${ts}</span>] ${msg}`;
+    el.appendChild(line);
+    el.scrollTop = el.scrollHeight;
+  }
 
-                <!-- TRACK Forensic Compliance Parameters -->
-                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between shadow-xl">
-                    <div>
-                        <h4 class="text-sm font-bold text-white mb-1">TRACK Forensic Bias Audit</h4>
-                        <p class="text-xs text-slate-400 mb-4">Underwriting pipeline auditing metrics</p>
-                        <ul class="space-y-2.5 font-mono text-xs text-slate-300">
-                            <li class="flex items-start gap-2"><strong class="text-teal-400">T:</strong> <span>Audit dataset for accurate representation of informal sector traders.</span></li>
-                            <li class="flex items-start gap-2"><strong class="text-teal-400">R:</strong> <span>Explicitly incorporate informal jobs like "shea butter trader".</span></li>
-                            <li class="flex items-start gap-2"><strong class="text-teal-400">A:</strong> <span>Prevent historical exclusion loops targeting female vendors.</span></li>
-                            <li class="flex items-start gap-2"><strong class="text-teal-400">C:</strong> <span>Validate counterfactual cash-flows across uniform metrics.</span></li>
-                            <li class="flex items-start gap-2"><strong class="text-teal-400">K:</strong> <span>Route Busia County denial patterns to immediate human triage.</span></li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-        </div>
+  function setPipelineStep(id, state, statusText) {
+    const el = document.getElementById('p-' + id);
+    const st = document.getElementById('ps-' + id);
+    el.className = 'pipeline-step ' + state;
+    st.className = 'p-status ' + (state === 'running' ? 'active-s' : state === 'done-step' ? 'done-s' : state === 'warn' ? 'warn-s' : 'block-s');
+    st.textContent = statusText;
+  }
 
-        <!--
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function computeScore() {
+    const amount     = +document.getElementById('f-amount').value;
+    const income     = +document.getElementById('f-income').value;
+    const colVal     = +document.getElementById('f-collateral-val').value || 0;
+    const membership = +document.getElementById('f-membership').value || 0;
+    const existing   = +document.getElementById('f-existing-loans').value || 0;
+    const employment = document.getElementById('f-employment').value;
+    const collateral = document.getElementById('f-collateral').value;
+    const county     = document.getElementById('f-county').value;
+
+    let score = 50;
+    const dsr = income > 0 ? (amount / income) : 999;
+    if (dsr < 3) score += 20;
+    else if (dsr < 6) score += 10;
+    else if (dsr > 12) score -= 20;
+
+    if (['log_book','title_deed','savings'].includes(collateral)) score += 15;
+    else if (['livestock','market_stall','equipment_val','guarantor'].includes(collateral)) score += 8;
+
+    if (['market_vendor','shea_trader','smallholder','boda_boda','jua_kali','fish_monger'].includes(employment)) score += 12;
+    if (['salaried','salaried_private','teacher','nurse'].includes(employment)) score += 5;
+
+    score += Math.min(membership * 0.5, 10);
+    if (colVal >= amount) score += 10;
+    else if (colVal >= amount * 0.5) score += 5;
+    if (income > 0 && (existing / income) > 0.3) score -= 15;
+    if (county === 'Busia') score += 5;
+
+    return Math.max(10, Math.min(99, Math.round(score)));
+  }
+
+  async function runPipeline() {
+    if (!validateStep(3)) return;
+    goStep(4);
+
+    const amount     = +document.getElementById('f-amount').value;
+    const name       = document.getElementById('f-name').value.trim();
+    const employment = document.getElementById('f-employment').value;
+    const county     = document.getElementById('f-county').value;
+    const isInformal = ['market_vendor','shea_trader','smallholder','boda_boda','jua_kali','fish_monger'].includes(employment);
+
+    await delay(600);
+
+    setPipelineStep('scout','running','Processing...');
+    log('Scout Agent: Initiating financial literacy assessment for ' + name);
+    await delay(1200);
+    log('Scout Agent: Checking regional harvest cycle alignment');
+    await delay(800);
+    if (isInformal) log('Scout Agent: Informal sector detected — applying ETHOS equity weighting', 'ok');
+    setPipelineStep('scout','done-step','✓ Passed');
+    log('Scout Agent: Literacy check complete. Handoff to Guardian.', 'ok');
+    await delay(400);
+
+    setPipelineStep('guardian','running','Processing...');
+    log('Guardian Agent: Loading credit file for evaluation');
+    await delay(900);
+    log('Guardian Agent: Verifying income streams and asset inflows');
+    await delay(700);
+
+    if (amount <= 15000) {
+      log('Guardian Agent: Amount ≤ KES 15,000 — within auto-approve authority', 'ok');
+      await delay(600);
+      setPipelineStep('guardian','done-step','✓ Auto-Approve Range');
+      setPipelineStep('hunter','done-step','⊘ Bypassed (Micro)');
+      document.getElementById('ps-hunter').textContent = '⊘ Not Required';
+    } else {
+      log('Guardian Agent: Amount > KES 15,000 — routing to Hunter Agent', 'warn');
+      await delay(500);
+      setPipelineStep('guardian','warn','⚠ Escalated');
+      setPipelineStep('hunter','running','Processing...');
+      log('Hunter Agent: Generating structured escalation brief for human officer');
+      await delay(1100);
+      log('Hunter Agent: Assigning to available credit officer (duty matrix check)');
+      await delay(800);
+      if (county === 'Busia') log('Hunter Agent: Busia County flag — special bias audit triggered', 'warn');
+      await delay(400);
+      setPipelineStep('hunter','done-step','✓ Brief Generated');
+      log('Hunter Agent: Review brief dispatched. Human checkpoint required.', 'ok');
+    }
+
+    await delay(400);
+    setPipelineStep('ethos','running','Processing...');
+    log('ETHOS: Running dignity-centered equity validation');
+    await delay(800);
+    log('ETHOS: Checking 3 vulnerable group exclusion criteria');
+    await delay(600);
+    if (isInformal) log('ETHOS: Informal-sector equity boost applied to scoring model', 'ok');
+    log('ETHOS: Kenya DPA 2022 compliance verified');
+    await delay(600);
+    setPipelineStep('ethos','done-step','✓ Equity Validated');
+    await delay(300);
+
+    const score = computeScore();
+    document.getElementById('score-wrap').style.display = 'flex';
+    await delay(200);
+    const arc = document.getElementById('ring-arc');
+    const circumference = 163.36;
+    arc.style.strokeDashoffset = circumference - (score / 100) * circumference;
+    arc.style.stroke = score >= 70 ? 'var(--green)' : score >= 50 ? 'var(--amber)' : 'var(--rose)';
+
+    let current = 0;
+    const ringVal = document.getElementById('ring-val');
+    const interval = setInterval(() => {
+      current = Math.min(current + 2, score);
+      ringVal.textContent = current;
+      if (current >= score) clearInterval(interval);
+    }, 20);
+    ringVal.style.color = score >= 70 ? 'var(--green)' : score >= 50 ? 'var(--amber)' : 'var(--rose)';
+    document.getElementById('ring-title').textContent = 'FinSoko Credit Score';
+    document.getElementById('ring-desc').textContent = score >= 70 ? 'Strong creditworthiness' : score >= 50 ? 'Moderate — review advised' : 'High risk — human triage';
+
+    await delay(1200);
+
+    const resultCard = document.getElementById('result-card');
+    const income = +document.getElementById('f-income').value;
+    const tenure = document.getElementById('f-tenure').value;
+    const monthlyRepay = income > 0 ? Math.round((amount * (1 + 0.14 * (+tenure/12))) / +tenure) : '—';
+
+    if (score >= 70 && amount <= 15000) {
+      resultCard.className = 'result-card show result-approved';
+      document.getElementById('result-title').textContent = '✅ Application Recommended for Approval';
+      document.getElementById('result-body').textContent = `Based on the multi-agent analysis, ${name}'s application meets Ujima SACCO's underwriting thresholds. The ETHOS equity framework has been applied. Guardian Agent has flagged this for automatic processing within the approved micro-loan bracket.`;
+      document.getElementById('result-meta').innerHTML = metaItem('Loan Amount','KES '+amount.toLocaleString()) + metaItem('Est. Monthly Repayment','KES '+monthlyRepay.toLocaleString()) + metaItem('FinSoko Score',score+' / 100') + metaItem('Processing Agent','Guardian (Auto)');
+    } else if (score >= 50 || amount > 15000) {
+      resultCard.className = 'result-card show result-review';
+      document.getElementById('result-title').textContent = '⚠ Referred for Human Officer Review';
+      document.getElementById('result-body').textContent = `${name}'s application has been escalated to the Hunter Agent and assigned to a credit officer. A diagnostic brief has been generated. ${county === 'Busia' ? 'Busia County bias correction flag is active — expedited review applies.' : 'Please await contact within 2 business days.'}`;
+      document.getElementById('result-meta').innerHTML = metaItem('Loan Amount','KES '+amount.toLocaleString()) + metaItem('Est. Monthly Repayment','KES '+monthlyRepay.toLocaleString()) + metaItem('FinSoko Score',score+' / 100') + metaItem('Processing Agent','Hunter → Human Review');
+    } else {
+      resultCard.className = 'result-card show result-denied';
+      document.getElementById('result-title').textContent = '❌ Application Flagged — Additional Review';
+      document.getElementById('result-body').textContent = `The FinSoko engine has flagged ${name}'s application for mandatory human review due to elevated risk indicators. The TRACK forensic audit has been triggered and a field officer will contact you to discuss alternative financing pathways and financial literacy resources.`;
+      document.getElementById('result-meta').innerHTML = metaItem('Loan Amount','KES '+amount.toLocaleString()) + metaItem('FinSoko Score',score+' / 100') + metaItem('Next Step','Field Officer Contact') + metaItem('Scout Resource','Financial Literacy SMS');
+    }
+    document.getElementById('reset-btn').style.display = 'block';
+    log('Pipeline complete. Result dispatched.', 'ok');
+  }
+
+  function metaItem(label, val) {
+    return `<div class="result-meta-item"><div class="result-meta-label">${label}</div><div class="result-meta-val">${val}</div></div>`;
+  }
+
+  function resetForm() {
+    ['f-name','f-id','f-phone','f-amount','f-income','f-income-desc','f-collateral-val','f-membership','f-existing-loans'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = '';
+    });
+    ['f-county','f-employment','f-purpose','f-tenure','f-collateral','f-season'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.selectedIndex = 0;
+    });
+    document.getElementById('amount-display').style.display = 'none';
+    document.getElementById('score-wrap').style.display = 'none';
+    document.getElementById('result-card').className = 'result-card';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('audit-log').innerHTML = '<div class="log-line">[ <span>SYSTEM</span> ] Initializing FinSoko pipeline...</div>';
+    document.querySelectorAll('.p-status').forEach(s => { s.className = 'p-status'; s.textContent = 'Queued'; });
+    document.querySelectorAll('.pipeline-step').forEach(s => s.className = 'pipeline-step');
+    currentStep = 1;
+    document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-1').classList.add('active');
+    for (let i=1;i<=4;i++) {
+      const dot = document.getElementById('dot-'+i);
+      const line = document.getElementById('line-'+i);
+      dot.classList.remove('done','active');
+      if (i===1) dot.classList.add('active');
+      dot.textContent = i;
+      if (line) line.classList.remove('done');
+    }
+  }
+</script>
+</body>
+</html>
